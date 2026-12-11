@@ -1,0 +1,29 @@
+name: Gerar lockfile de segurança isolado
+on:
+  push:
+    branches: [melhorias/geracao-lockfile-seguranca]
+permissions:
+  contents: read
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerar lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Conferir instalação e auditoria
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm ls cross-spawn minimatch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lockfile-corrigido
+          path: package-lock.json
+          if-no-files-found: error
